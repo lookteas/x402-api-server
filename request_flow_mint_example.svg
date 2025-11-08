@@ -1,0 +1,104 @@
+<svg width="1000" height="700" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif">
+    <defs>
+        <marker id="arrowhead-mint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#333" />
+        </marker>
+    </defs>
+    <style>
+        .actor-box { fill: #E3F2FD; stroke: #1565C0; stroke-width: 1.5; }
+        .actor-title { font-size: 16px; font-weight: bold; text-anchor: middle; fill: #0D47A1; }
+        .actor-subtitle { font-size: 12px; text-anchor: middle; fill: #42A5F5; }
+        .flow-line { stroke: #333; stroke-width: 1.5; marker-end: url(#arrowhead-mint); }
+        .flow-text { font-size: 13px; fill: #212121; }
+        .data-box { font-family: 'Courier New', Courier, monospace; font-size: 11px; fill: #4CAF50; }
+        .data-box-err { font-family: 'Courier New', Courier, monospace; font-size: 11px; fill: #F44336; }
+        .step-circle { fill: #0D47A1; }
+        .step-text { font-size: 12px; font-weight: bold; fill: white; text-anchor: middle; }
+        .lifeline { stroke: #B0BEC5; stroke-dasharray: 4 4; }
+        .highlight-text { font-size: 13px; font-weight: bold; }
+    </style>
+
+    <!-- Title -->
+    <text x="500" y="25" font-size="20" font-weight="bold" text-anchor="middle">/mint 接口请求完整流程示例</text>
+
+    <!-- Actors -->
+    <g id="client">
+        <rect x="40" y="50" width="180" height="70" rx="8" class="actor-box"/>
+        <text x="130" y="85" class="actor-title">用户浏览器</text>
+    </g>
+    <g id="your-server">
+        <rect x="290" y="50" width="200" height="70" rx="8" class="actor-box"/>
+        <text x="390" y="80" class="actor-title">FastAPI 服务器</text>
+        <text x="390" y="100" class="actor-subtitle">(x402_verify_guard)</text>
+    </g>
+    <g id="your-api">
+        <rect x="540" y="50" width="200" height="70" rx="8" class="actor-box"/>
+        <text x="640" y="80" class="actor-title">API 路由</text>
+        <text x="640" y="100" class="actor-subtitle">(main.py: /mint)</text>
+    </g>
+    <g id="facilitator">
+        <rect x="790" y="50" width="180" height="70" rx="8" class="actor-box"/>
+        <text x="880" y="85" class="actor-title">Facilitator 服务器</text>
+    </g>
+
+    <!-- Lifelines -->
+    <line x1="130" y1="120" x2="130" y2="680" class="lifeline"/>
+    <line x1="390" y1="120" x2="390" y2="680" class="lifeline"/>
+    <line x1="640" y1="120" x2="640" y2="680" class="lifeline"/>
+    <line x1="880" y1="120" x2="880" y2="680" class="lifeline"/>
+
+    <!-- Flow Steps -->
+    <!-- 1. Request -->
+    <line x1="130" y1="160" x2="390" y2="160" class="flow-line"/>
+    <circle cx="150" cy="150" r="10" class="step-circle"/><text x="150" y="154" class="step-text">1</text>
+    <text x="165" y="155" class="flow-text">GET /mint</text>
+    <text x="165" y="170" class="data-box">Header: x-402-token=...</text>
+
+    <!-- 2. Verify -->
+    <line x1="390" y1="210" x2="880" y2="210" class="flow-line"/>
+    <circle cx="410" cy="200" r="10" class="step-circle"/><text x="410" y="204" class="step-text">2</text>
+    <text x="425" y="205" class="flow-text">请求 <tspan class="highlight-text" fill="#D32F2F">验证 (Verify)</tspan></text>
+
+    <!-- 3. Verify Result -->
+    <line x1="880" y1="260" x2="390" y2="260" class="flow-line"/>
+    <circle cx="860" cy="250" r="10" class="step-circle"/><text x="860" y="254" class="step-text">3</text>
+    <text x="650" y="255" class="flow-text">返回验证结果: <tspan class="data-box">Success</tspan></text>
+
+    <!-- 4. Call Next -->
+    <line x1="390" y1="310" x2="640" y2="310" class="flow-line"/>
+    <circle cx="410" cy="300" r="10" class="step-circle"/><text x="410" y="304" class="step-text">4</text>
+    <text x="425" y="305" class="flow-text">调用 /mint 路由</text>
+
+    <!-- 5. Business Logic Response -->
+    <line x1="640" y1="360" x2="390" y2="360" class="flow-line"/>
+    <circle cx="620" cy="350" r="10" class="step-circle"/><text x="620" y="354" class="step-text">5</text>
+    <text x="450" y="355" class="flow-text">/mint 业务完成, 返回响应</text>
+    <text x="420" y="375" class="data-box-err">body: {"report": {"status":1, "mint":"success"}}</text>
+    <text x="420" y="390" class="data-box-err">注意: 此时还没有 tx_hash!</text>
+
+    <!-- 6. Settle -->
+    <line x1="390" y1="420" x2="880" y2="420" class="flow-line"/>
+    <circle cx="410" cy="410" r="10" class="step-circle"/><text x="410" y="414" class="step-text">6</text>
+    <text x="425" y="415" class="flow-text">请求 <tspan class="highlight-text" fill="#388E3C">结算 (Settle)</tspan></text>
+
+    <!-- 7. Settle Result -->
+    <line x1="880" y1="470" x2="390" y2="470" class="flow-line"/>
+    <circle cx="860" cy="460" r="10" class="step-circle"/><text x="860" y="464" class="step-text">7</text>
+    <text x="580" y="465" class="flow-text">返回 <tspan class="highlight-text" fill="#388E3C">结算</tspan> 结果</text>
+    <text x="580" y="480" class="data-box">{ tx_hash_token: '...', payload: '...' }</text>
+
+    <!-- 8. Inject Data -->
+    <path d="M 390 500 C 340 510, 340 530, 390 540" stroke="#FF8F00" stroke-width="2" fill="none" marker-end="url(#arrowhead-mint)"/>
+    <circle cx="350" cy="490" r="10" class="step-circle" fill="#FF8F00"/><text x="350" y="494" class="step-text">8</text>
+    <text x="220" y="525" class="flow-text" fill="#FF8F00" font-weight="bold">注入结算数据到响应体</text>
+    <text x="400" y="520" class="data-box-err">Original: {"report":...}</text>
+    <text x="400" y="535" class="data-box">Injected: {"report":{..., "tx_hash_token":...}}</text>
+
+    <!-- 9. Final Response -->
+    <line x1="390" y1="580" x2="130" y2="580" class="flow-line"/>
+    <circle cx="370" cy="570" r="10" class="step-circle"/><text x="370" y="574" class="step-text">9</text>
+    <text x="180" y="575" class="flow-text">返回最终完整响应</text>
+    <text x="150" y="595" class="data-box">{"report":{"status":1, "mint":"success",</text>
+    <text x="162" y="610" class="data-box">"tx_hash_token":"...", "payload":"..."}}</text>
+
+</svg>

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <style>
+      .box { fill:#f9fbff; stroke:#2d3a4a; stroke-width:2; rx:10; ry:10; }
+      .lane { fill:#eef8fc; stroke:#cfd8e3; stroke-width:1.5; rx:16; ry:16; }
+      .core { fill:#fff8d1; stroke:#ffcc00; stroke-width:3; rx:12; ry:12; }
+      .minor { fill:#ffffff; stroke:#8aa1b1; stroke-width:1.8; rx:10; ry:10; }
+      .title { font-family: Arial, Helvetica, sans-serif; font-size:18px; font-weight:bold; fill:#1f2d3d; }
+      .label { font-family: Arial, Helvetica, sans-serif; font-size:14px; fill:#1f2d3d; }
+      .code  { font-family: "Courier New", monospace; font-size:13px; fill:#3b4c5a; }
+      .arrow { stroke:#00b3ff; stroke-width:2.4; fill:none; }
+      .arrow-note { font-family: Arial, Helvetica, sans-serif; font-size:12px; fill:#1f2d3d; }
+      .legend { font-family: Arial, Helvetica, sans-serif; font-size:12px; fill:#3b4c5a; }
+      .badge { fill:#00b3ff; stroke:#007acc; stroke-width:2; }
+      .badge-text { font-family: Arial, Helvetica, sans-serif; font-size:13px; font-weight:bold; fill:#ffffff; text-anchor:middle; dominant-baseline:middle; }
+    </style>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#00b3ff" />
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="40" y="50" class="title">X402 支付与交易哈希获取流程</text>
+
+  <!-- 纵向泳道：客户端 / 应用 / Facilitator / 数据层 / 调试 -->
+  <rect x="40" y="80" width="260" height="860" class="lane" />
+  <text x="50" y="105" class="label">客户端</text>
+
+  <rect x="400" y="80" width="620" height="860" class="lane" />
+  <text x="410" y="105" class="label">API 服务器端</text>
+
+  <rect x="1080" y="80" width="500" height="860" class="lane" />
+  <text x="1090" y="105" class="label">Facilitator外部服务 / 数据 &amp; 调试</text>
+
+  <!-- 客户端（核心） -->
+  <rect x="60" y="140" width="220" height="130" class="core" />
+  <!-- Step 1 badge -->
+  <circle cx="70" cy="150" r="14" class="badge" />
+  <text x="70" y="150" class="badge-text">1</text>
+  <text x="85" y="165" class="title">客户端请求</text>
+  <text x="75" y="190" class="label">调用 /mint 或 /premium/mint</text>
+  <text x="75" y="215" class="code">Header: X-PAYMENT（Base64(JSON)）</text>
+
+  <!-- Verify Guard（核心） -->
+  <rect x="420" y="150" width="520" height="190" class="core" />
+  <!-- Step 2 badge -->
+  <circle cx="430" cy="160" r="14" class="badge" />
+  <text x="430" y="160" class="badge-text">2</text>
+  <text x="445" y="175" class="title">Verify Guard（支付验证中间件）</text>
+  <text x="435" y="205" class="label">解析 X-PAYMENT → PaymentPayload</text>
+  <text x="435" y="230" class="label">facilitator.verify → VerifyResponse.isValid</text>
+  <text x="435" y="255" class="label">无效返回 402；有效继续</text>
+
+  <!-- 路由处理（核心） -->
+  <rect x="420" y="370" width="520" height="130" class="core" />
+  <!-- Step 3 badge -->
+  <circle cx="430" cy="380" r="14" class="badge" />
+  <text x="430" y="380" class="badge-text">3</text>
+  <text x="445" y="395" class="title">路由处理（业务逻辑）</text>
+  <text x="435" y="420" class="label">返回 2xx → 进入结算；非 2xx → 跳过结算</text>
+  <text x="435" y="445" class="code">main.py /mint, /premium/mint</text>
+
+  <!-- 结算与哈希（核心） -->
+  <rect x="420" y="530" width="520" height="210" class="core" />
+  <!-- Step 4 badge -->
+  <circle cx="430" cy="540" r="14" class="badge" />
+  <text x="430" y="540" class="badge-text">4</text>
+  <text x="445" y="555" class="title">结算与哈希获取</text>
+  <text x="435" y="580" class="label">facilitator.settle → SettleResponse</text>
+  <text x="435" y="605" class="code">SettleResponse.transaction = tx_hash</text>
+  <text x="435" y="630" class="label">成功：写入响应头 X-PAYMENT-RESPONSE（Base64(JSON)）</text>
+
+  <!-- 外部：X402 Facilitator -->
+  <rect x="1090" y="150" width="420" height="110" class="minor" />
+  <text x="1105" y="175" class="title">X402 Facilitator</text>
+  <text x="1095" y="200" class="label">/verify 与 /settle API，返回 Verify/SettleResponse</text>
+
+  <!-- 数据层：MySQL 与 Redis -->
+  <rect x="1090" y="310" width="420" height="140" class="minor" />
+  <!-- Step 6 badge -->
+  <circle cx="1090" cy="320" r="14" class="badge" />
+  <text x="1090" y="320" class="badge-text">6</text>
+  <text x="1105" y="335" class="title">DB SQL</text>
+  <text x="1105" y="360" class="label">表：x402_data</text>
+  <text x="1105" y="385" class="code">字段：txh_hash, from_address, amount...</text>
+
+  <rect x="1090" y="480" width="420" height="140" class="minor" />
+  <!-- Step 7 badge -->
+  <circle cx="1090" cy="490" r="14" class="badge" />
+  <text x="1090" y="490" class="badge-text">7</text>
+  <text x="1105" y="505" class="title">Redis</text>
+  <text x="1105" y="530" class="label">频道：x402_hash</text>
+  <text x="1105" y="555" class="code">消息：{ tx_hash }</text>
+
+  <!-- 调试路由与观测 -->
+  <rect x="1090" y="650" width="420" height="160" class="minor" />
+  <text x="1105" y="675" class="title">调试与观测</text>
+  <text x="1105" y="700" class="label">/debug-mint</text>
+  <text x="1105" y="725" class="label">status.last_payment.tx_hash</text>
+  <text x="1105" y="750" class="label">status.last_settle_raw.transaction</text>
+
+  <!-- 箭头：避免遮挡，使用折线路径，并将注释放在箭头旁侧 -->
+  <!-- Client → Verify -->
+  <path d="M 300 205 L 420 205" class="arrow" marker-end="url(#arrowhead)" />
+  <text x="305" y="195" class="arrow-note">HTTP + X-PAYMENT</text>
+
+  <!-- Verify → Facilitator /verify -->
+  <path d="M 940 200 L 1080 200" class="arrow" marker-end="url(#arrowhead)" />
+  <text x="960" y="195" class="arrow-note">POST /verify</text>
+  <text x="960" y="215" class="arrow-note">第2步：验证支付</text>
+
+  <!-- Settle → Facilitator /settle -->
+  <path d="M 940 240 L 1080 240" class="arrow" marker-end="url(#arrowhead)" />
+  <text x="960" y="235" class="arrow-note">POST /settle API</text>
+  <text x="960" y="255" class="arrow-note">第4步：获取 tx_hash</text>
+
+  <!-- Verify → Route (call_next) -->
+  <path d="M 680 340 L 680 370" class="arrow" marker-end="url(#arrowhead)" />
+  <text x="690" y="360" class="arrow-note">通过验证进入业务</text>
+
+  <!-- Route → Settle -->
+  <path d="M 680 500 L 680 530" class="arrow" marker-end="url(#arrowhead)" />
+  <text x="690" y="515" class="arrow-note">2xx 进入结算</text>
+
+  <!-- Settle → Response Header（向客户端返回） -->
+  <path d="M 680 740 L 680 820 L 170 820 L 170 270" class="arrow" marker-end="url(#arrowhead)" />
+  <!-- Step 5 badge near response header flow -->
+  <circle cx="660" cy="735" r="12" class="badge" />
+  <text x="660" y="735" class="badge-text">5</text>
+  <text x="690" y="770" class="arrow-note">写入 X-PAYMENT-RESPONSE</text>
+  <text x="85" y="370" class="arrow-note">客户端可解码取 tx_hash</text>
+
+  <!-- Settle → MySQL -->
+  <path d="M 940 655 L 900 655 L 900 380 L 1080 380" class="arrow" marker-end="url(#arrowhead)" />
+  <text x="965" y="400" class="arrow-note">INSERT txh_hash</text>
+
+  <!-- Settle → Redis -->
+  <path d="M 940 670 L 900 670 L 900 550 L 1080 550" class="arrow" marker-end="url(#arrowhead)" />
+  <text x="965" y="570" class="arrow-note">PUBLISH tx_hash</text>
+
+  <!-- 分支提示：放在空白区，避免重叠 -->
+  <text x="430" y="335" class="label">[无效或异常] → 返回 402 Payment Required</text>
+  <text x="430" y="490" class="label">[非 2xx 响应] → 跳过结算</text>
+  <text x="430" y="760" class="label">[结算失败] → 返回 402（附错误原因）</text>
+
+  <!-- 代码引用脚注（底部左侧） -->
+  <text x="60" y="910" class="code">哈希来源：x402_verify_guard.py → tx_hash_for_db = settle_response.transaction</text>
+  <text x="60" y="935" class="code">响应头：x402/fastapi/middleware.py → X-PAYMENT-RESPONSE = Base64(SettleResponse JSON)</text>
+
+  <!-- Legend: 编号说明 -->
+  <rect x="1090" y="830" width="420" height="90" class="minor" />
+  <text x="1105" y="855" class="title">编号说明</text>
+  <text x="1105" y="880" class="legend">  1-请求   2-验证   3-路由响应检查   4-结算   5-响应头写入</text>
+  <text x="1105" y="900" class="legend">  6-MySQL 入库  7-Redis 发布  8-客户端解析</text>
+
+  <!-- Step 8 badge near client decode note -->
+  <circle cx="150" cy="280" r="12" class="badge" />
+  <text x="150" y="280" class="badge-text">8</text>
+</svg>
